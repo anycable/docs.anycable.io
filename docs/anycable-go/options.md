@@ -1,6 +1,6 @@
 # Server options reference (anycable-go)
 
-Every command-line option and environment variable for the `anycable-go` server, grouped by area. Generated from `anycable-go --help` (OSS v1.6.14), with Pro-only options listed separately.
+Every command-line option and environment variable for the `anycable-go` server, grouped by area. Generated from `anycable-go --help` (OSS v1.6.22), with Pro-only options listed separately.
 
 For prose explanations of the most common options, see [Configuration](./configuration.md). This page is the complete, flat list, handy as a lookup and for agents.
 
@@ -14,6 +14,7 @@ For prose explanations of the most common options, see [Configuration](./configu
 | `--help, -h` | — | — | — | show help |
 | `--ignore-config-path` | — | — | `false` | Ignore configuration files |
 | `--print-config` | — | — | `false` | Print configuration and exit |
+| `--strict-config` | — | `ANYCABLE_STRICT_CONFIG` | `false` | Fail if the configuration file contains unknown keys |
 | `--version, -v` | — | — | — | print the version |
 | `--ws_max_pending_size` | yes | — | `1048576` | Maximum size (in bytes) of the write queue for a session before it's considered slow and disconnected (0 = unlimited) |
 
@@ -38,6 +39,7 @@ For prose explanations of the most common options, see [Configuration](./configu
 
 | Option | Value | Env | Default | Description |
 |---|---|---|---|---|
+| `--api_max_body_size` | yes | `ANYCABLE_API_MAX_BODY_SIZE` | `1048576` | Maximum size (in bytes) of an API request body (0 = unlimited) |
 | `--api_path` | yes | `ANYCABLE_API_PATH` | `"/api"` | API endpoint base path |
 | `--api_port` | yes | `ANYCABLE_API_PORT` | `0` | API server port (0 = use main server port) |
 | `--api_secret` | yes | `ANYCABLE_API_SECRET` | — | Secret token to authenticate API requests |
@@ -66,6 +68,8 @@ For prose explanations of the most common options, see [Configuration](./configu
 | Option | Value | Env | Default | Description |
 |---|---|---|---|---|
 | `--disconnect_mode` | yes | `ANYCABLE_DISCONNECT_MODE` | `"auto"` | Define when to call Disconnect callback (always, never, auto) |
+| `--disconnect_workers_num` | yes | `ANYCABLE_DISCONNECT_WORKERS_NUM` | `4` | The number of concurrent Disconnect calls |
+| `--max_disconnect_backlog_size` | yes | `ANYCABLE_MAX_DISCONNECT_BACKLOG_SIZE` | `8192` | The max size of the disconnect requests queue; over limit discards new items |
 
 ## Durable Streams
 
@@ -93,6 +97,7 @@ For prose explanations of the most common options, see [Configuration](./configu
 
 | Option | Value | Env | Default | Description |
 |---|---|---|---|---|
+| `--http_broadcast_max_body_size` | yes | `ANYCABLE_HTTP_BROADCAST_MAX_BODY_SIZE` | `1048576` | Maximum size (in bytes) of an HTTP broadcast request body (0 = unlimited) |
 | `--http_broadcast_path` | yes | `ANYCABLE_HTTP_BROADCAST_PATH` | `"/_broadcast"` | HTTP pub/sub endpoint path |
 | `--http_broadcast_port` | yes | `ANYCABLE_HTTP_BROADCAST_PORT` | `0` | HTTP pub/sub server port |
 
@@ -168,6 +173,7 @@ For prose explanations of the most common options, see [Configuration](./configu
 | `--redis_tls_ca_cert_path` | yes | `ANYCABLE_REDIS_TLS_CA_CERT_PATH` | — | Path to the CA certificate file to verify the Redis server certificate |
 | `--redis_tls_client_cert_path` | yes | `ANYCABLE_REDIS_TLS_CLIENT_CERT_PATH` | — | Path to the client TLS certificate file for mutual TLS with Redis |
 | `--redis_tls_client_key_path` | yes | `ANYCABLE_REDIS_TLS_CLIENT_KEY_PATH` | — | Path to the client TLS private key file for mutual TLS with Redis |
+| `--redis_tls_verify` | — | `ANYCABLE_REDIS_TLS_VERIFY` | `false` | Verify Redis server TLS certificate (only if URL protocol is rediss://) |
 | `--redis_url` | yes | `ANYCABLE_REDIS_URL, $REDIS_URL` | `"redis://localhost:6379"` | Redis url |
 
 ## RPC
@@ -181,12 +187,14 @@ For prose explanations of the most common options, see [Configuration](./configu
 | `--rpc_concurrency` | yes | `ANYCABLE_RPC_CONCURRENCY` | `28` | Max number of concurrent RPC request; should be slightly less than the RPC server concurrency |
 | `--rpc_host` | yes | `ANYCABLE_RPC_HOST` | `"localhost:50051"` | RPC service address (full URL in case of HTTP RPC) |
 | `--rpc_request_timeout` | yes | `ANYCABLE_RPC_REQUEST_TIMEOUT` | `0` | RPC requests timeout (in ms) |
+| `--rpc_wait_timeout` | yes | `ANYCABLE_RPC_WAIT_TIMEOUT` | `-1` | Max time to wait in an RPC queue (in ms); zero means no limit, negative means use the RPC command timeout |
 
 ## Server-Sent Events
 
 | Option | Value | Env | Default | Description |
 |---|---|---|---|---|
 | `--sse` | — | `ANYCABLE_SSE` | `false` | Enable SSE endpoint |
+| `--sse_comment_pings` | — | `ANYCABLE_SSE_COMMENT_PINGS` | `false` | Send pings as SSE comments instead of ping events |
 | `--sse_path` | yes | `ANYCABLE_SSE_PATH` | `"/events"` | SSE endpoint path |
 
 ## Signed Streams

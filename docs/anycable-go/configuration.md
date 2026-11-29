@@ -109,6 +109,10 @@ This is a shortcut to specify both `--noauth`, `--public_streams` and `--broadca
 
 You can specify on which port to receive broadcasting requests (NOTE: it could be the same port as the main HTTP server listens to).
 
+**--http_broadcast_max_body_size** (`ANYCABLE_HTTP_BROADCAST_MAX_BODY_SIZE`, default: `1048576`)
+
+Maximum size (in bytes) of a broadcast request body. Larger requests are rejected with `413 Request Entity Too Large`. Set to `0` to disable the limit.
+
 ## Redis configuration
 
 > [Valkey](https://valkey.io), the open-source fork of Redis, works as a drop-in alternative everywhere AnyCable uses Redis. Some features require recent versions: Redis-backed presence needs **Redis 7.4+** or **Valkey 9.0+**.
@@ -117,6 +121,10 @@ You can specify on which port to receive broadcasting requests (NOTE: it could b
 
 Redis URL to connect to (default: `"redis://localhost:6379/5"`). Used by the corresponding pub/sub, broadcasting, and broker adapters.
 
+**--redis_sentinels** (`ANYCABLE_REDIS_SENTINELS`)
+
+Comma-separated list of Redis Sentinel addresses (e.g., `sentinel-1:26379,sentinel-2:26379`) enabling Sentinel mode. When set, the host part of `--redis_url` is treated as the Sentinel master name, and the database number from the URL is respected (e.g., `redis://mymaster/5` connects to db `5` of the resolved master). Sentinel credentials may be provided inline: `:password@host:port`.
+
 **--redis_channel** (`ANYCABLE_REDIS_CHANNEL`)
 
 Redis channel for broadcasting (default: `"__anycable__"`). When using the `redisx` adapter, it's used as a name of the Redis stream.
@@ -124,6 +132,10 @@ Redis channel for broadcasting (default: `"__anycable__"`). When using the `redi
 **--redis_disable_cache** (`ANYCABLE_REDIS_DISABLE_CACHE`)
 
 Disable [`CLIENT TRACKING`](https://redis.io/commands/client-tracking/) (it could be blocked by some managed Redis providers).
+
+**--redis_tls_verify** (`ANYCABLE_REDIS_TLS_VERIFY`)
+
+Verify the Redis server TLS certificate when connecting via `rediss://` (default: `false`). **We recommend enabling it in production**: without verification, the connection is encrypted but the server identity is not checked.
 
 **--redis_tls_ca_cert_path** (`ANYCABLE_REDIS_TLS_CA_CERT_PATH`)
 
@@ -156,6 +168,10 @@ Logging level (default: `"info"`).
 **--debug** (`ANYCABLE_DEBUG`)
 
 Enable debug mode (more verbose logging).
+
+**`ANYCABLE_FILTER_LOGS`** (env var only)
+
+By default, AnyCable masks sensitive data in logs: connection URL query parameters, credentials in server URLs (e.g., NATS), signed stream digests, as well as header, connection and channel state values (only keys are logged). Set `ANYCABLE_FILTER_LOGS=false` to log these values as is (for example, for debugging). **Don't use it in production**.
 
 ## Presets
 
@@ -240,6 +256,16 @@ If you rely on `disconnect` callbacks in your code, you can tune the default dis
 
 The max number of `Disconnect` calls per-second (default: 100).
 
+**--disconnect_workers_num** (`ANYCABLE_DISCONNECT_WORKERS_NUM`)
+
+The max number of concurrent `Disconnect` calls (default: 4). The total rate of calls stays within `--disconnect_rate`.
+
+**--max_disconnect_backlog_size** (`ANYCABLE_MAX_DISCONNECT_BACKLOG_SIZE`)
+
+The max number of pending `Disconnect` calls in the queue (default: 8192). When the queue is full, AnyCable discards new `Disconnect` calls, and the RPC server does not receive these disconnection events. Set it to 0 to remove the limit. The `disconnect_queue_discarded_total` metric counts the discarded calls.
+
+A larger limit keeps more disconnection events during reconnect floods. Each pending call keeps the closed session in memory until the call is made.
+
 **--disconnect_mode** (`ANYCABLE_DISCONNECT_MODE`)
 
 This parameter defines when a Disconnect call should be made for a session. The default is "auto", which means that the Disconnect call is made only if we detected the client _interest_ in it. Currently, we only skip Disconnect calls for sessions authenticated via [JWT](./jwt_identification.md) and using [signed streams](./signed_streams.md) (Hotwire or CableReady).
@@ -299,6 +325,14 @@ You can generate a sample configuration file (including the currently provided c
 ```sh
 anycable-go --print-config > anycable.toml
 ```
+
+Keys that don't match any setting (e.g., misspelled ones) are ignored, and AnyCable logs a warning listing them on start:
+
+```sh
+2026-10-30 14:33:19.023 WRN Unknown keys in configuration file (ignored): hots, redis.urll nodeid=BzeSHV
+```
+
+To fail instead, use the `--strict-config` option (or set `ANYCABLE_STRICT_CONFIG=true`). Only the configuration file is checked; unknown `ANYCABLE_*` environment variables are not reported.
 
 Finally, if there is a configuration file but you don't want to use it, you can disable it using the `--ignore-config-path` option.
 
