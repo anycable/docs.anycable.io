@@ -7,7 +7,7 @@
 ## Installation
 
 ```sh
-curl -LSs https://anycable-plus.terminalwire.sh | bash
+curl -LSs https://anycable-plus.terminalwire.sh/stable | bash
 ```
 
 The script installs the CLI under `~/.terminalwire` and adds it to your PATH.
@@ -69,6 +69,8 @@ Other `cable create` options:
 - `--rpc-host=RPC_HOST`: the URL of your backend for running channels
   (for the [Rails setup](../rails/getting_started.md)).
 
+> Using a coding agent? Point it to the [agent setup prompt](./agent-ready.md).
+
 ## Manage cables
 
 List your cables:
@@ -82,6 +84,12 @@ configuration):
 
 ```sh
 anycable-plus cable info 42
+```
+
+Add `--env` to print the same settings as env vars for your app (`ANYCABLE_WEBSOCKET_URL`, `ANYCABLE_HTTP_BROADCAST_URL`, `ANYCABLE_SECRET`, and more; Laravel cables also get `REVERB_*`):
+
+```sh
+anycable-plus cable info 42 --env
 ```
 
 Change the configuration, for example, rotate the secret (pass an empty

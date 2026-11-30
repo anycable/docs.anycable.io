@@ -4,6 +4,7 @@ Check out the following guides for deploying AnyCable:
 
 <br/>
 
+* [AnyCable+](./deployment/managed.md): managed AnyCable, no server to run
 * [Heroku](./deployment/heroku.md)
 * [Fly.io](./deployment/fly.md)
 * [Render](./deployment/render.md)

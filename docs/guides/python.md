@@ -86,7 +86,7 @@ import hashlib, hmac, json, os
 import httpx   # or requests
 
 SECRET = os.environ["ANYCABLE_SECRET"]
-BROADCAST_URL = "http://localhost:8080/_broadcast"
+BROADCAST_URL = os.environ.get("ANYCABLE_HTTP_BROADCAST_URL", "http://localhost:8080/_broadcast")
 BROADCAST_KEY = hmac.new(SECRET.encode(), b"broadcast-cable", hashlib.sha256).hexdigest()
 
 def broadcast(stream, payload):

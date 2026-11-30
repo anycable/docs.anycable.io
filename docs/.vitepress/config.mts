@@ -125,11 +125,13 @@ export default withMermaid(defineConfig({
           { text: 'Going Pro', link: '/pro' },
           { text: 'Install Pro', link: '/pro/install' },
           { text: 'AnyCable+ CLI', link: '/plus/cli' },
+          { text: 'AnyCable+ agent setup', link: '/plus/agent-ready' },
         ]
       },
       {
         text: 'Deploy & operate',
         items: [
+          { text: 'AnyCable+ (managed)', link: '/deployment/managed' },
           { text: 'Heroku', link: '/deployment/heroku' },
           { text: 'Fly.io', link: '/deployment/fly' },
           { text: 'Kamal', link: '/deployment/kamal' },

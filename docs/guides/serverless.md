@@ -94,21 +94,22 @@ channel.on("message", (msg) => {
 SDK provides utilities to publish messages to AnyCable streams via HTTP:
 
 ```js
-import { broadcaster } from "@anycable/serverless-js";
+import { broadcaster, broadcastKey } from "@anycable/serverless-js";
 
 // Broadcasting configuration
 const broadcastURL =
-  process.env.ANYCABLE_BROADCAST_URL || "http://127.0.0.1:8090/_broadcast";
-const broadcastKey = process.env.ANYCABLE_BROADCAST_KEY || "";
+  process.env.ANYCABLE_HTTP_BROADCAST_URL || "http://127.0.0.1:8090/_broadcast";
+// The broadcast endpoint accepts a key derived from the application secret
+const key = process.env.ANYCABLE_SECRET ? broadcastKey(process.env.ANYCABLE_SECRET) : "";
 
 // Create a broadcasting function to send broadcast messages via HTTP API
-export const broadcastTo = broadcaster(broadcastURL, broadcastKey);
+export const broadcastTo = broadcaster(broadcastURL, key);
 
 // Now, you can use the initialized broadcaster to publish messages
 broadcastTo("chat/42", message);
 ```
 
-Learn more about [broadcasting](../anycable-go/broadcasting.md).
+`broadcastKey` is available since `@anycable/serverless-js` 0.2.3. If the server runs with an explicit `--broadcast_key`, pass that value instead. Learn more about [broadcasting](../anycable-go/broadcasting.md).
 
 ### Channels
 

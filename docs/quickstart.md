@@ -39,7 +39,7 @@ Prefer a hosted server? The [AnyCable+ CLI](./plus/cli.md) provisions a
 managed one instead:
 
 ```sh
-curl -LSs https://anycable-plus.terminalwire.sh | bash
+curl -LSs https://anycable-plus.terminalwire.sh/stable | bash
 ```
 
 The installer adds the CLI to your PATH; restart your shell (or open a new
