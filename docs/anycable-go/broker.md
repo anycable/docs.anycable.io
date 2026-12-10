@@ -5,7 +5,7 @@ Broker is a component of AnyCable-Go responsible for keeping streams, sessions a
 Broker implements features that can be characterized as _hot cache utilities_:
 
 - Handling incoming broadcast messages and storing them in a cache—that could help clients to receive missing broadcasts (triggered while the client was offline, for example).
-- Persisting client states—to make it possible to restore on re-connection (by providing a _session id_ of the previous connection).
+- Persisting client states—to make it possible to restore on re-connection (by providing a _session id_ of the previous connection, see [Session restoration](#session-restoration)).
 - Keeping per-channel presence information.
 
 ## Client-server communication
@@ -23,7 +23,7 @@ sequenceDiagram
     activate Client
     Server->>RPC: Connect
     RPC->>Server: SUCCESS
-    Server->>Client: '{"type":"welcome","sid":"a431"}'
+    Server->>Client: '{"type":"welcome","sid":"a431--T0K3N"}'
     Client->>Server: '{"command":"subscribe","identifier":"ChatChannel/42","history":{"since":163213232}}'
     Server->>RPC: Subscribe
     RPC->>Server: SUCCESS
@@ -36,10 +36,10 @@ sequenceDiagram
     deactivate Client
     Server--)RPC: Disconnect
     Publisher--)Server: '{"stream":"chat_42","data":{"text":"Where are you?"}}'
-    Client->>Server: CONNECT /cable?sid=a431
+    Client->>Server: CONNECT /cable?sid=a431--T0K3N
     activate Client
     Note over Server,RPC: No RPC calls made here
-    Server->>Client: '{"type":"welcome", "sid":"h542", "restored":true,"restored_ids":["ChatChannel/42"]}'
+    Server->>Client: '{"type":"welcome", "sid":"h542--N3WT0K3N", "restored":true,"restored_ids":["ChatChannel/42"]}'
     Note over Client,Server: No need to re-subscribe, we only request history
     Client->>Server: '{"type":"history","identifier":"ChatChannel/42","history":{"streams": {"chat_42": {"offset":43,"epoch":"y2023"}}}}'
     Server->>Client: '{"message":{"text":"Where are you?"},"stream_id":"chat_42",offset: 44, epoch: "y2023"}'
@@ -50,6 +50,22 @@ sequenceDiagram
 To support these features, an [extended Action Cable protocol](/misc/action_cable_protocol.md#action-cable-extended-protocol) is used for communication.
 
 You can use the [AnyCable JS client](../js/reliability.md) at the client-side to use the extended protocol.
+
+## Session restoration
+
+When sessions cache is enabled, the `sid` field of the `welcome` message contains the session ID followed by a _restore token_: `<session id>--<restore token>`. Clients MUST use this value as is to restore the session on re-connection, either via the `sid` query parameter or the `X-ANYCABLE-RESTORE-SID` header.
+
+The restore token is a random secret value generated for every session. A session can only be restored by presenting both the session ID and the matching token, so knowing the session ID alone (for example, from logs or `exclude_socket` values) is not enough. Restore tokens are single-use: once a session is restored, its cache entry is marked as moved and can't be restored again, and the restored session gets a new session ID and token (sent in the new `welcome` message). Failed restoration attempts (e.g., with an invalid token) do not affect the cached session.
+
+If the previous connection is still alive (e.g., the client reconnected before the server noticed the old connection was gone), it can no longer update the session cache. It's disconnected on its next state change or keepalive with the following message:
+
+```json
+{"type":"disconnect","reason":"session_moved","reconnect":true}
+```
+
+A client receiving it should reconnect as usual; since the restore token has been used, it starts a new session.
+
+Treat the full `sid` value as a credential: avoid logging it or sharing it with other clients. AnyCable only logs the session ID part.
 
 ## Broadcasting messages
 
