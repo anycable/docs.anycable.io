@@ -5,6 +5,7 @@ Pick your stack:
 
 - [Any backend (standalone pub/sub)](#any-backend) — Node.js, Python, Go, PHP, or any HTTP server
 - [Rails](#rails) — drop-in Action Cable replacement
+- [Rails app on Pusher](./rails/pusher_migration.md): keep the `pusher` gem and pusher-js, change the host
 - [Laravel](#laravel) — drop-in Reverb / Pusher replacement
 - [Node.js](#nodejs) — with the serverless SDK
 

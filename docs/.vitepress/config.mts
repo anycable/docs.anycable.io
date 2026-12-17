@@ -71,6 +71,7 @@ export default withMermaid(defineConfig({
         text: 'By backend',
         items: [
           { text: 'Rails', link: '/rails/getting_started' },
+          { text: 'Rails apps on Pusher', link: '/rails/pusher_migration' },
           { text: 'Laravel', link: '/guides/laravel' },
           { text: 'Node.js (serverless)', link: '/guides/serverless' },
           { text: 'Python & any HTTP backend', link: '/guides/python' },

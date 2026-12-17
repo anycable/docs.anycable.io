@@ -4,6 +4,8 @@ AnyCable can be used as a drop-in replacement for Action Cable in Rails applicat
 
 > See also the [demo](https://github.com/anycable/anycable_rails_demo/pull/2) of migrating from Action Cable to AnyCable.
 
+Using Pusher today? AnyCable speaks the Pusher protocol, so you can switch servers first and keep the `pusher` gem and pusher-js. See [Moving a Rails app off Pusher](./pusher_migration.md).
+
 ## Requirements
 
 - Ruby >= 2.7
