@@ -24,7 +24,7 @@ These are not available, so find them before you switch:
 
 | Feature | In AnyCable |
 |---------|-------------|
-| `Pusher.trigger_batch` | Responds with 200 but delivers nothing. Replace it with `Pusher.trigger` calls. |
+| `Pusher.trigger_batch` | Responds with 200 but delivers nothing ([#365](https://github.com/anycable/anycable/issues/365)). Replace it with `Pusher.trigger` calls. |
 | `Pusher.channels`, `Pusher.channel_info` | 404 |
 | Webhooks (channel occupied/vacated, member added/removed, client events) | Not sent |
 | User authentication (`pusher.signin()`, `Pusher.authenticate_user`) and server-to-user events | The server ignores the sign-in request, so it never completes |
@@ -39,8 +39,8 @@ git grep -nE "trigger_batch|channel_info|Pusher\.channels|authenticate_user|sign
 
 Presence works with three differences:
 
-- **Pass `user_id` as a string.** The gem's own doc comment uses `user_id: current_user.id`, an Integer. AnyCable 1.6.23 can't parse a numeric `user_id`, and the subscription hangs without an error. Use `current_user.id.to_s`.
-- **Your own connection receives `pusher:member_added` for itself** right after subscribing. Pusher sends it only to the other members. If a handler shows a "joined" notice, skip the event when `member.id === channel.members.me.id`.
+- **Pass `user_id` as a string.** The gem's own doc comment uses `user_id: current_user.id`, an Integer. AnyCable 1.6.23 can't parse a numeric `user_id`, and the subscription hangs without an error ([#364](https://github.com/anycable/anycable/issues/364)). Use `current_user.id.to_s`.
+- **Your own connection receives `pusher:member_added` for itself** right after subscribing ([#366](https://github.com/anycable/anycable/issues/366)). Soketi and Laravel Reverb send it only to the other members. If a handler shows a "joined" notice, skip the event when `member.id === channel.members.me.id`.
 - **`pusher:member_removed` arrives after the presence TTL** (15 seconds by default) when a client disconnects without unsubscribing. Tune it with `--presence_ttl`. A user with several open tabs counts as one member, as on Pusher.
 
 ## Step 1: Switch servers
@@ -70,7 +70,7 @@ The same settings are available as environment variables: `ANYCABLE_PUSHER_APP_I
 
 Notes:
 
-- **Presence channels need a broker.** Without `--broker=memory` (or `--presets=broker`), presence subscriptions never confirm. The memory broker keeps presence on one node. To run several AnyCable nodes with presence, use [AnyCable Pro](../pro.md) with `--broker=redis` (see [Presence](../anycable-go/presence.md)).
+- **Presence channels need a broker.** Without `--broker=memory` (or `--presets=broker`), presence subscriptions never confirm ([#367](https://github.com/anycable/anycable/issues/367)). The memory broker keeps presence on one node. To run several AnyCable nodes with presence, use [AnyCable Pro](../pro.md) with `--broker=redis` (see [Presence](../anycable-go/presence.md)).
 - **Reusing the Pusher app ID, key and secret lets you move users over gradually.** Your auth action signs with the same secret, so its signatures are valid on both Pusher and AnyCable. Once all traffic is on AnyCable, rotate to new credentials.
 - **The HTTP API listens on the WebSocket port by default.** Requests must be signed with your secret. To keep the API on a private network, move it to its own port with `--pusher_api_port`.
 - **Pusher-mode connections don't call your Rails app.** Authorization stays in your auth action, and there's no RPC server to run.
